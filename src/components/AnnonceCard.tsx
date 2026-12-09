@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Annonce, prixM2An } from "@/lib/types";
 import { MapPin, Maximize2 } from "lucide-react";
+import { promoPrice } from "@/lib/promo";
 
 interface Props {
   annonce: Annonce;
@@ -8,7 +9,8 @@ interface Props {
 
 export default function AnnonceCard({ annonce }: Props) {
   const photo = annonce.medias?.find((media) => media.type === "photo")?.url;
-  const pm2 = prixM2An(annonce.prix_mensuel, annonce.surface);
+  const promo = promoPrice(annonce);
+  const pm2 = prixM2An(promo ?? annonce.prix_mensuel, annonce.surface);
 
   return (
     <Link
@@ -38,14 +40,22 @@ export default function AnnonceCard({ annonce }: Props) {
         )}
         <div className="mt-auto pt-3 flex items-end justify-between">
           <div>
+            {promo !== null && (
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-lavender/70 text-sm line-through">
+                  {annonce.prix_mensuel?.toLocaleString("fr-FR")} €
+                </span>
+                <span className="bg-gold text-primary text-xs font-bold px-2 py-0.5 rounded-full">-30 %</span>
+              </div>
+            )}
             <span className="text-gold font-heading text-2xl font-bold">
-              {annonce.prix_mensuel?.toLocaleString("fr-FR")} €
+              {(promo ?? annonce.prix_mensuel)?.toLocaleString("fr-FR")} €
             </span>
             <span className="text-lavender text-sm">/mois</span>
             {annonce.prix_mensuel !== null && annonce.prix_mensuel !== undefined && (
               <div className="text-lavender/70 text-xs mt-1">
                 <div>
-                  {(annonce.prix_mensuel * 12).toLocaleString("fr-FR")} €/an
+                  {((promo ?? annonce.prix_mensuel) * 12).toLocaleString("fr-FR")} €/an
                 </div>
               </div>
             )}
